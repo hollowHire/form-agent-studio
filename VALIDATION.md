@@ -10,7 +10,7 @@
 node --test tests/*.test.mjs
 ```
 
-当前结果：**22 项通过，0 项失败**。测试不访问真实付费模型。
+当前结果：**26 项通过，0 项失败**。测试不访问真实付费模型。
 
 | 测试 | 验证内容 |
 | --- | --- |
@@ -116,3 +116,11 @@ node --test tests/*.test.mjs
 GitHub Actions 的首轮 `Checks` 已成功完成，运行记录：<https://github.com/hollowHire/form-agent-studio/actions/runs/46893055170>。工作流在 Ubuntu / Node 24 上执行 `npm test` 和 `npm run smoke`，不使用真实模型凭证。
 
 另从公开仓库重新克隆，核对 50 个文件的路径与内容，确认没有 `.env` 或数据库；在该克隆中重新运行 22 项测试及 9 个路由的启动检查，全部通过。
+
+## 2026-12-02 按评估维度补强
+
+新增版本对比与构建检查，详见 `EVALUATION.md`。26 项测试通过，新增原样输出不保存重复版本、失败记录持久化、恢复旧版后的真实构建起点、对比权限与临时数据隔离。启动检查扩展到 10 个路由/资源，全部通过。
+
+在浏览器对比既有真实生成作品集的 v1 与 v2，品牌前后变化可见；只在右侧临时预览收藏 Maison Identity，左侧及原项目内对应收藏仍为空。主预览实际收到 load 后显示“页面已加载 · 核心交互待验收”。手机布局与首版空状态验证通过。没有为本次界面验收额外发起付费生成，也没有把自动测试结果当成任意生成应用的业务正确性证明。
+
+截图：`docs/screenshots/version-comparison.jpg`、`docs/screenshots/version-comparison-mobile.jpg`。模型生成速度、部署验收与自动浏览器功能验证仍有剩余工作，详见 `EVALUATION.md`。
