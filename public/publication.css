@@ -1,0 +1,17 @@
+* { box-sizing:border-box; }
+body { margin:0; background:#f5f7f7; color:#253b36; font:13px/1.6 'Avenir Next','PingFang SC',sans-serif; display:flex; flex-direction:column; height:100dvh; }
+header { min-height:54px; display:flex; align-items:center; gap:18px; padding:10px 20px; background:#fff; border-bottom:1px solid #dce5e1; }
+header>a { display:flex; gap:8px; align-items:center; color:inherit; text-decoration:none; font-weight:600; }
+header>a>span { font-size:11px; font-weight:400; color:#84968f; }
+header>span { margin-left:auto; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+small { margin-left:6px; color:#84968f; }
+button { border:1px solid #d4dfd9; background:#f5f8f6; color:inherit; border-radius:7px; padding:5px 10px; font:inherit; white-space:nowrap; cursor:pointer; }
+.viewer-note { padding:6px 20px; font-size:11px; color:#74877e; border-bottom:1px solid #e2e9e5; }
+#viewer-error { color:#ac533f; margin-left:8px; }
+main { flex:1; min-height:0; }
+.unavailable { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:30px; text-align:center; }
+.unavailable h1 { font-size:28px; font-weight:500; }
+.unavailable p { color:#74877e; }
+.unavailable a { color:#187b72; margin-top:12px; }
+iframe { display:block; width:100%; height:100%; border:0; background:#fff; }
+@media(max-width:600px) { header { padding-inline:12px; gap:10px; } header>a>span { display:none; } header>span { font-size:11px; } button { font-size:11px; } .viewer-note { padding:6px 12px; font-size:10px; } }
