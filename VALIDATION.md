@@ -51,8 +51,8 @@ node --test tests/*.test.mjs
 - 模型生成的任意业务逻辑不在平台自动测试的保证范围内。例如，本次生成的番茄钟在自定义短周期后，累计分钟数仍按标准 25 分钟/次展示，属于生成页面尚需继续修正的业务逻辑；完成次数的实际保存已验证。
 - 静态检查不是浏览器功能验收。该发现已用于加强生成指令：业务脚本使用 async IIFE、避免全局名称、使用 addEventListener；尚未实现通用语义检查。
 - 自动测试验证了 OpenAI 兼容协议，真实外部端到端调用只验证了当前 Anthropic 兼容服务；未对所有厂商逐一测试。
-- 当前主机没有 Docker，Docker 镜像及 Render 配置尚未实际构建或部署。
-- 没有公网部署、GitHub 发布、飞书副本回填或向招聘方发送信息，提交链接仍待补齐。
+- 当前主机没有 Docker；镜像已在 Railway 构建并运行，Render 配置尚未实际部署。
+- 公网部署、GitHub 发布和署名飞书副本回填已完成；未向招聘方发送信息，由候选人最终检查后提交。
 
 ## 2026-12-02 补充验收
 
@@ -123,4 +123,18 @@ GitHub Actions 的首轮 `Checks` 已成功完成，运行记录：<https://gith
 
 在浏览器对比既有真实生成作品集的 v1 与 v2，品牌前后变化可见；只在右侧临时预览收藏 Maison Identity，左侧及原项目内对应收藏仍为空。主预览实际收到 load 后显示“页面已加载 · 核心交互待验收”。手机布局与首版空状态验证通过。没有为本次界面验收额外发起付费生成，也没有把自动测试结果当成任意生成应用的业务正确性证明。
 
-截图：`docs/screenshots/version-comparison.jpg`、`docs/screenshots/version-comparison-mobile.jpg`。模型生成速度、部署验收与自动浏览器功能验证仍有剩余工作，详见 `EVALUATION.md`。
+截图：`docs/screenshots/version-comparison.jpg`、`docs/screenshots/version-comparison-mobile.jpg`。模型生成速度、持续运行监测与自动浏览器功能验证仍有剩余工作，详见 `EVALUATION.md`。
+
+## 2026-12-02：Railway 公网部署验收
+
+访问入口：<https://form-agent-studio-production.up.railway.app/>。匿名工作室无需注册；截图见 `docs/screenshots/railway-live.png`。
+
+- 从公开仓库构建 Node 24 Docker 镜像，500MB 持久卷挂载 `/app/data`。首次启动发现 SQLite 无法打开 root 所有的挂载目录；加入容器入口，初始化目录权限后通过 `su-exec node:node` 运行应用，重建后健康检查通过。
+- `node scripts/smoke.mjs https://form-agent-studio-production.up.railway.app` 的 10 个路由/资源检查全部通过。`/api/config` 返回 `anthropic`、`claude-sonnet-4.6`、非流式模式，不返回凭据；会话 Cookie 具备 HttpOnly、Secure、SameSite=Lax。
+- 在未登录的浏览器创建“公网验收 · Daylight”项目，从模板得到 v1；新增“验证重启后任务仍然保留”并刷新，记录恢复。模型配置重新部署后，同一项目及记录仍然保留。
+- 真实调用模型，仅将主标题“把今天，过得轻一点。”修改为“把想法，变成今天的成果。”，生成 v2，版本 ID 为 `f5bc66d2-2075-48e9-8ac1-55188e10acea`。预览显示新标题和原来的 3 条任务，勾选测试后完成计数从 1/3 变为 2/3。
+- 创建分享快照，访客页面只含模板初始记录，不含作者新增任务。访客新增独立记录；作者撤回后，旧链接显示“这个分享已停止”。
+- 模型 Key 保存在 Railway 服务端并已封存；GitHub App 仅选择本仓库。设置空闲休眠、CI 通过后发布，服务保持单实例与单任务并发。
+- 飞书署名副本第 4 节已回填 Demo、GitHub 和说明；此前已验证持链接的未登录用户可阅读。未发送 HR。
+
+运行限制：账号当前是未付费的 Limited Trial，额度为 30 天或一次性 $5；模型接口实际可用。试用到期或额度用完后需切换 Free 并重新部署，或由候选人决定升级。Free 每月 $1 资源额度用完会暂停服务；模型费用另计。一次具体流程通过，不代表所有生成需求都已验收或长期可用性已有保证。

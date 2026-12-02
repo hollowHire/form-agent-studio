@@ -2,7 +2,9 @@
 
 一个通过自然语言生成、修改和预览网页应用的 AI 工作室。ROOT 全栈岗位笔试作品，作者：黄含。
 
-源码：<https://github.com/hollowHire/form-agent-studio>。公网工作室尚未部署，本地地址仅供当前电脑体验。
+在线 Demo：<https://form-agent-studio-production.up.railway.app/>（无需注册，已验证真实模型修改）。
+
+源码：<https://github.com/hollowHire/form-agent-studio>。当前 Railway 使用未付费的 Limited Trial，已启用空闲休眠；试用到期或额度耗尽后需切换 Free 并重新部署，详见 `DEPLOYMENT.md`。
 
 逐项完成情况见 `REQUIREMENTS.md`，五个评估维度与质量取舍见 `EVALUATION.md`，部署步骤见 `DEPLOYMENT.md`，提交说明见 `SUBMISSION.md`。
 
@@ -145,11 +147,19 @@ docker compose up --build -d
 
 `compose.yaml` 挂载 `form-data` 持久卷。通过支持 SSE 的反向代理转发到 3210 端口，关闭响应缓冲并把代理超时设置为至少 240 秒。公网服务必须使用 HTTPS。健康检查：`GET /healthz`。
 
+容器入口会初始化挂载数据目录的权限，再通过 `su-exec` 以 `node` 普通用户运行应用，兼容平台新建的 root 所有持久卷。
+
+### Railway
+
+连接 GitHub 仓库，使用 Dockerfile 构建，挂载 500MB 持久卷到 `/app/data`。设置 `DATA_DIR=/app/data`、`HOST=0.0.0.0`、`PORT=3210`、`PUBLIC_ORIGIN=https://你的域名`，再在平台中配置服务端模型变量。当前线上使用 `AI_STREAM=false`、单任务并发，已封存模型密钥。
+
+2026-12-02 已验证公网模板创建、数据写入与刷新恢复、重新部署后数据保留、真实模型生成 v2、分享隔离和撤回。10 路由公网冒烟检查通过，详见 `VALIDATION.md`。免费资源有额度和休眠限制，不能视为永久在线保证。
+
 ### Render
 
 仓库根目录提供 `render.yaml`，可从 GitHub 仓库创建 Blueprint。默认离线模式；完成部署后在服务环境变量中设置模型配置并将 `AI_PROVIDER` 改为 `anthropic` 或 `openai`。Render 的 `RENDER_EXTERNAL_URL` 自动用于来源校验，绑定自定义域名时设置 `PUBLIC_ORIGIN`。
 
-此配置使用持久化磁盘，需选择支持磁盘的计划，可能产生平台费用，创建前核对定价。没有磁盘的免费实例或 Vercel 无状态函数会丢失 SQLite 数据，不适合当前架构。代码未在当前会话中实际构建 Docker 或部署到 Render。
+此配置使用持久化磁盘，需选择支持磁盘的计划，可能产生平台费用，创建前核对定价。没有磁盘的免费实例或 Vercel 无状态函数会丢失 SQLite 数据，不适合当前架构。Docker 镜像已在 Railway 构建并运行；Render 配置尚未实际部署验收。
 
 ## 目录
 
@@ -167,7 +177,7 @@ lib/review.mjs       版本变化证据与临时对比预览
 public/             工作室界面
 scripts/smoke.mjs    本地/部署后启动检查
 tests/              Node 原生测试
-SUBMISSION.md       笔试说明与待补齐的提交链接
+SUBMISSION.md       笔试说明与在线提交链接
 VALIDATION.md       测试与真实模型验收记录
 HOME-TEMPLATES.md    首页与模板流程对照及验收
 REQUIREMENTS.md      需求完成情况与验收入口

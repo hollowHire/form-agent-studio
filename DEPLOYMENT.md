@@ -2,6 +2,31 @@
 
 当前应用需要 Node.js 24+、一个常驻服务进程和持久化磁盘。数据库不能放在会随实例重建而消失的临时目录。GitHub Pages 只能展示静态文件，不能作为这个 Demo 的完整部署平台。
 
+## 当前线上实例：Railway
+
+Demo：<https://form-agent-studio-production.up.railway.app/>。2026-12-02 已完成公网冒烟检查、模板交互、真实模型修改、重新部署后数据保留、分享隔离及撤回验收，记录见 `VALIDATION.md`。
+
+从 GitHub 仓库创建服务，使用现有 Dockerfile，挂载 500MB 持久卷至 `/app/data`。平台初次挂载的目录可能归 root 所有；`docker-entrypoint.sh` 仅在初始化目录权限时使用 root，随后通过 `su-exec` 降为 `node` 用户启动应用。
+
+当前非敏感配置：
+
+```dotenv
+HOST=0.0.0.0
+PORT=3210
+DATA_DIR=/app/data
+PUBLIC_ORIGIN=https://form-agent-studio-production.up.railway.app
+AI_PROVIDER=anthropic
+AI_MODEL=claude-sonnet-4.6
+AI_STREAM=false
+SESSION_DAILY_LIMIT=8
+GLOBAL_DAILY_LIMIT=40
+MAX_CONCURRENT_RUNS=1
+```
+
+模型接口地址和真实凭据只在 Railway 服务端配置，Key 已封存，不在仓库中。健康检查路径 `/healthz`，域名目标端口 3210；启用 Serverless 空闲休眠及 Wait for CI，保持单实例。
+
+当前账号为未付费的 Limited Trial，30 天或一次性 $5 额度用完后服务会停止，需要切换 Free 并重新部署，或由候选人决定升级。Free 每月 $1 额度耗尽也会暂停，不保证整月常在线。模型费用与平台资源费用分别计算。若复用部署，必须独立核对账号计划、出站网络、模型可用性及当前额度。
+
 ## 发布源码前
 
 确认以下文件没有进入 Git：`.env`、`data/`、日志、密钥和原始笔试题目。仓库只包含应用实现、测试与说明。使用 `.env.example` 作为配置清单，真实凭证在部署平台的环境变量中设置。
