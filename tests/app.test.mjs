@@ -63,6 +63,8 @@ test('generation produces versions; duplicate requests are idempotent; SSE suppo
   const next = (await request(`/api/projects/${project.id}`)).json;
   assert.equal(next.active.number, 3);
   assert.equal(next.active.plan.kind, 'shop');
+  assert.equal(next.active.plan.buildReview.baseVersionId, prior.id);
+  assert.equal(next.active.plan.buildReview.baseNumber, 1, 'restoring v1 then editing must compare against v1, not v2');
 });
 
 test('persistent storage survives restart and marks unfinished jobs interrupted', () => {
@@ -121,6 +123,39 @@ test('model connection progress is replayed and a provider timeout preserves the
   assert.match(result.run.error, /45 秒/);
   assert.equal(result.active.id, before.active.id);
   assert.equal(result.versions.length, 1);
+  assert.match(result.messages.at(-1).content, /本次构建未完成/);
+});
+
+test('unchanged model output does not create a fake new version and failure survives reload', async t => {
+  const provider = { mode: 'test', model: 'no-op', async plan(prompt, current) { return current.plan; }, async build(prompt, plan, current) { return current.html; } };
+  const { request, project } = await setup(t, { provider });
+  const run = await generate(request, project.id, '修改页面配色');
+  assert.match((await request(`/api/runs/${run.json.runId}/events`)).text, /未保存重复版本/);
+  const result = (await request(`/api/projects/${project.id}`)).json;
+  assert.equal(result.active_version, project.active_version);
+  assert.equal(result.versions.length, 1);
+  assert.equal(result.run.status, 'failed');
+  assert.equal(result.messages.filter(m => m.role === 'system' && m.content.includes('未保存重复版本')).length, 1);
+});
+
+test('version comparison reports the build base and keeps previews isolated and owner-only', async t => {
+  const { request, project } = await setup(t);
+  await request(`/api/projects/${project.id}/data/private`, { method: 'PUT', value: { value: 'not-in-comparison' } });
+  await generate(request, project.id, '创建待办任务');
+  const current = (await request(`/api/projects/${project.id}`)).json.active;
+  const review = await request(`/api/projects/${project.id}/review?version=${current.id}`);
+  assert.equal(review.json.baseVersionId, project.active_version);
+  assert.equal(review.json.comparisonBasis, 'build-base');
+  assert.equal(review.json.request, '创建待办任务');
+  assert.ok(review.json.changed);
+  const preview = await request(`/api/projects/${project.id}/comparison-preview?version=${current.id}`);
+  assert.match(preview.text, /const data=new Map/);
+  assert.doesNotMatch(preview.text, /not-in-comparison|parent.postMessage/);
+  assert.match(preview.headers.get('content-security-policy'), /connect-src 'none'/);
+  for (const path of [`review?version=${current.id}`, `comparison-preview?version=${current.id}`]) assert.equal((await request(`/api/projects/${project.id}/${path}`, { anonymous: true })).status, 404);
+  const other = (await request('/api/projects', { method: 'POST', value: { templateId: 'studio-portfolio' } })).json;
+  assert.equal((await request(`/api/projects/${project.id}/review?version=${other.active.id}`)).status, 404);
+  assert.equal((await request(`/api/projects/${project.id}/review?version=${current.id}&before=${other.active.id}`)).status, 404);
 });
 
 test('cancellation aborts the provider and the project can generate again', async t => {
