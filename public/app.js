@@ -1,5 +1,6 @@
 import { createHome } from '/home.js?v=4';
 import { createSharing } from '/sharing.js?v=1';
+import { createComparison } from '/comparison.js?v=1';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -101,7 +102,7 @@ function renderMessages() {
     if (m.role === 'user') return `<article class="message user">${m.content.length > 300 ? `<div class="message-text">${escape(m.content.slice(0, 135))}…</div><details class="message-expand"><summary>查看完整需求 ↓</summary><div class="message-text">${escape(m.content)}</div></details>` : `<div class="message-text">${escape(m.content)}</div>`}</article>`;
     if (m.role === 'system') return `<div class="message system">${escape(m.content)}</div>`;
     const version = versions[assistantIndex++];
-    return `<article class="message assistant"><div class="message-header"><span class="agent-avatar engineer">F</span><strong>${['seed','template'].includes(version?.provider) ? 'FORM' : version?.provider === 'demo' ? '模板引擎' : '工程智能体'}</strong><span class="message-role">${version?.provider === 'seed' ? '欢迎来到工作室' : version?.provider === 'template' ? '模板已就绪' : '应用构建'}</span></div><div class="message-text">${escape(m.content)}</div>${version ? `<button class="version-card ${version.id === project.active_version ? 'current' : ''}" data-history="${version.id}"><span class="icon">${icon('check')}</span><div><strong>版本 v${version.number}${version.id === project.active_version ? ' · 当前预览' : ''}</strong><small>${escape(version.plan.title)}${version.provider === 'seed' ? ' · 内置示例' : version.provider === 'template' ? ' · 起始模板' : ''}</small></div><span class="version-arrow">↗</span></button>` : ''}${version?.provider === 'seed' ? '<p class="seed-note">在右侧体验示例，或告诉团队你想修改什么。</p>' : ''}</article>`;
+    return `<article class="message assistant"><div class="message-header"><span class="agent-avatar engineer">F</span><strong>${['seed','template'].includes(version?.provider) ? 'FORM' : version?.provider === 'demo' ? '模板引擎' : '工程智能体'}</strong><span class="message-role">${version?.provider === 'seed' ? '欢迎来到工作室' : version?.provider === 'template' ? '模板已就绪' : '应用构建'}</span></div><div class="message-text">${escape(m.content)}</div>${version ? `<button class="version-card ${version.id === project.active_version ? 'current' : ''}" data-history="${version.id}"><span class="icon">${icon('check')}</span><div><strong>版本 v${version.number}${version.id === project.active_version ? ' · 当前预览' : ''}</strong><small>${escape(version.plan.title)}${version.provider === 'seed' ? ' · 内置示例' : version.provider === 'template' ? ' · 起始模板' : ''}</small></div><span class="version-arrow">↗</span></button><button class="version-review" data-compare="${version.id}">${version.number > 1 ? '对比变化，核对本次结果' : '查看版本与检查记录'} ↗</button>` : ''}${version?.provider === 'seed' ? '<p class="seed-note">在右侧体验示例，或告诉团队你想修改什么。</p>' : ''}</article>`;
   }).join('');
   $('#intro').classList.toggle('hidden', project.messages.length > 0);
   $('#suggestions').classList.toggle('hidden', project.messages.some(m => m.role === 'user') || project.active?.provider === 'template');
@@ -127,6 +128,8 @@ function renderPreview() {
   $('#preview-version').textContent = active ? `v${active.number}` : '—';
   $('#export').disabled = !active;
   $('#share').disabled = !active;
+  $('#inspect-changes').disabled = !active;
+  $('#preview-health').textContent = active ? '正在载入页面…' : '等待生成页面';
   setCode(active?.html || '<!-- 这里将展示智能体生成的完整应用源码。 -->');
 }
 function setCode(code) {
@@ -337,7 +340,13 @@ $('#new-project').onclick = () => { showHome('discover'); home.focusComposer(); 
 $('#project-list').onclick = event => { const button = event.target.closest('[data-project]'); if (button && !state.loading) loadProject(button.dataset.project); };
 $$('[data-prompt]').forEach(button => { button.onclick = () => { if (!state.busy) { $('#prompt').value = button.dataset.prompt; $('#prompt').focus(); } }; });
 $$('[data-view]').forEach(button => { button.onclick = () => showView(button.dataset.view); });
-$('#messages').onclick = event => { if (event.target.closest('[data-history]')) showView('history'); };
+const comparison = createComparison({ api, getProject: () => state.project, toast });
+$('#messages').onclick = event => {
+  const compare = event.target.closest('[data-compare]');
+  if (compare) comparison.open(compare.dataset.compare);
+  else if (event.target.closest('[data-history]')) showView('history');
+};
+$('#inspect-changes').onclick = () => comparison.open();
 $('#history-list').onclick = async event => {
   const button = event.target.closest('[data-restore]');
   if (!button || state.busy) return;
@@ -529,6 +538,11 @@ window.addEventListener('message', async event => {
     state.runtimeError = String(data.message).slice(0, 500);
     $('#runtime-error-text').textContent = `预览运行异常：${state.runtimeError}`;
     $('#runtime-error').classList.remove('hidden');
+    $('#preview-health').textContent = '发现运行错误 · 请查看提示';
+    return;
+  }
+  if (data.op === 'loaded') {
+    if (!state.runtimeError) $('#preview-health').textContent = '页面已加载 · 核心交互待验收';
     return;
   }
   if (!['get', 'set'].includes(data.op) || typeof data.key !== 'string' || !/^[\w.-]{1,64}$/.test(data.key)) return;
