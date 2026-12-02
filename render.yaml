@@ -1,0 +1,22 @@
+# Persistent disks require an eligible paid Render plan. Review costs before provisioning.
+services:
+  - type: web
+    name: form-agent-studio
+    runtime: docker
+    plan: starter
+    healthCheckPath: /healthz
+    disk:
+      name: form-data
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: DATA_DIR
+        value: /app/data
+      - key: AI_PROVIDER
+        value: demo
+      - key: SESSION_DAILY_LIMIT
+        value: 8
+      - key: GLOBAL_DAILY_LIMIT
+        value: 40

@@ -1,0 +1,14 @@
+services:
+  studio:
+    build: .
+    ports:
+      - "3210:3210"
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      DATA_DIR: /app/data
+    volumes:
+      - form-data:/app/data
+    restart: unless-stopped
+volumes:
+  form-data:
