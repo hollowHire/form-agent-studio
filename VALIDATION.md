@@ -106,5 +106,13 @@ node --test tests/*.test.mjs
 - 停止分享后原链接返回 404，项目和版本保留。接口测试另验证新版本不会自动改变已分享内容，显式更新可保持相同链接。
 - 390×844 手机测试窗口下有效视口与文档宽度均为 375px；分享弹窗宽 341px、滚动宽 339px，无横向溢出，检查后恢复默认视口。
 - 修复从首页初始化隐藏工作区时，把已记住的聊天宽度过早压到 300px 的问题；现在等工作区可见后再应用宽度。
-- `node scripts/smoke.mjs` 在独立内存实例检查 9 个路由和资源，全部通过。新增 GitHub Actions 执行自动测试和冒烟检查；工作流本身尚待远端实际运行。
+- `node scripts/smoke.mjs` 在独立内存实例检查 9 个路由和资源，全部通过。新增 GitHub Actions 执行自动测试和冒烟检查。
 - 新增 `REQUIREMENTS.md` 和 `DEPLOYMENT.md`，提供逐项完成情况、部署约束和上线验收路线。截图见 `docs/screenshots/sharing.jpg`、`docs/screenshots/shared-visitor.jpg`、`docs/screenshots/sharing-mobile.jpg`。
+
+## 2026-12-02 GitHub 发布
+
+源码公开发布至 <https://github.com/hollowHire/form-agent-studio>，包含实现、22 项测试、截图、部署配置及说明。未上传 `.env`、数据库、真实凭证或原始题目文档。
+
+GitHub Actions 的首轮 `Checks` 已成功完成，运行记录：<https://github.com/hollowHire/form-agent-studio/actions/runs/46893055170>。工作流在 Ubuntu / Node 24 上执行 `npm test` 和 `npm run smoke`，不使用真实模型凭证。
+
+另从公开仓库重新克隆，核对 50 个文件的路径与内容，确认没有 `.env` 或数据库；在该克隆中重新运行 22 项测试及 9 个路由的启动检查，全部通过。
