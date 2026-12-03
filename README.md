@@ -4,11 +4,11 @@
 
 在线 Demo：<https://form-agent-studio-production.up.railway.app/>（无需注册，已验证真实模型修改）。
 
-源码：<https://github.com/hollowHire/form-agent-studio>。当前 Railway 使用未付费的 Limited Trial，已启用空闲休眠；试用到期或额度耗尽后需切换 Free 并重新部署，详见 `DEPLOYMENT.md`。
+源码：<https://github.com/hollowHire/form-agent-studio>。当前 Railway 使用未付费的 Limited Trial，已启用空闲休眠；试用到期或额度耗尽后需切换 Free 并重新部署，详见 [DEPLOYMENT.md](DEPLOYMENT.md)。
 
-逐项完成情况见 `REQUIREMENTS.md`，五个评估维度与质量取舍见 `EVALUATION.md`，部署步骤见 `DEPLOYMENT.md`，提交说明见 `SUBMISSION.md`。
+逐项完成情况见 [REQUIREMENTS.md](REQUIREMENTS.md)，五个评估维度与质量取舍见 [EVALUATION.md](EVALUATION.md)，部署步骤见 [DEPLOYMENT.md](DEPLOYMENT.md)，提交说明见 [SUBMISSION.md](SUBMISSION.md)。
 
-**运行环境：Node.js 24+。零第三方运行依赖，无需安装 npm 包或构建前端。**
+**运行环境：Node.js 24+。无第三方 npm 运行依赖，无需安装 npm 包或构建前端。** Docker 镜像另安装 Alpine 的 `su-exec`，用于初始化持久卷后以普通用户启动服务。
 
 ![FORM 首页](docs/screenshots/homepage.jpg)
 
@@ -55,7 +55,7 @@ AI_MODEL=gpt-4.1-mini
 7. 点击「分享」为当前保存版本创建快照。后续生成不会自动更新分享；可主动更新到当前版或停止分享。访客使用自己的浏览器存储，不会读写作者的业务数据。本地链接仅供本机体验，公网访问需要先部署服务。
 8. 点击版本卡下的「对比变化」或预览底部「对比与检查」，并排体验修改前后页面。对比从空数据开始、不会影响项目数据；查看原需求、实际构建起点和源码变化，核对模型是否完成要求。
 
-「我的项目」支持搜索、排序和继续构建；项目地址带有 `#project/<id>`，可刷新恢复。首页的「发现」是本地精选模板，不是公开社区项目流。模板功能对照、实现边界和本次真实模型验收见 `HOME-TEMPLATES.md`。
+「我的项目」支持搜索、排序和继续构建；项目地址带有 `#project/<id>`，可刷新恢复。首页的「发现」是本地精选模板，不是公开社区项目流。模板功能对照、实现边界和本次真实模型验收见 [HOME-TEMPLATES.md](HOME-TEMPLATES.md)。
 
 建议真实模型试用需求：
 
@@ -116,7 +116,7 @@ flowchart LR
 - 预览响应设置 CSP，禁止联网、外部脚本、外部图片和嵌套对象。UI 由内联 CSS、SVG 与 JS 构成。
 - 页面通过 `window.atomStore.get(key, fallback)` / `set(key, value)` 异步保存 JSON 数据。父页面验证 iframe 来源窗口和随机令牌，再调用有项目归属校验的 API。每个项目最多 40 个键，每次请求最多 64KB。
 - 会话 Cookie 为 HttpOnly、SameSite=Lax；外部 HTTPS 部署时根据 `PUBLIC_ORIGIN` 或 Render 提供的外部 URL 启用 Secure。写接口检查 Origin，拒绝跨站请求。
-- 默认每会话每天 8 次、全站每天 40 次、最多 2 个并行任务；额度按 UTC 日期计算。每次任务包含规划、编码及最多一次自动静态修复。额度包含失败和取消的任务，不等同于精确费用上限。
+- 代码默认每会话每天 8 次、全站每天 40 次、最多 2 个并行任务；当前线上保留 8/40 次额度，并发设为 1。额度按 UTC 日期计算。每次任务包含规划、编码及最多一次自动静态修复。额度包含失败和取消的任务，不等同于精确费用上限。
 - 同一连接来源地址最多 240 个 API 请求/分钟；反向代理后的用户可能共享此限制。匿名会话可重建，不能代替生产级账户与风控；全站额度用于兜底。
 - 静态检查覆盖文档结构和普通内联脚本语法，**不能证明业务逻辑正确**。运行错误通过消息桥反馈，用户可以将错误发给智能体修复。没有自动浏览器验收闭环。
 - 预览的“页面已加载”来自实际 load 事件，不代表异步初始化或业务功能通过验收。版本对比依据源码类别判断是否变化，不将代码变化等同于满足需求；旧版没有构建起点记录时明确按相邻保存版本对比。
@@ -131,7 +131,7 @@ flowchart LR
 node --test tests/*.test.mjs
 ```
 
-自动测试使用内存 SQLite、临时磁盘和本地假模型流，不访问付费模型。覆盖会话隔离、生成幂等、版本恢复分支、SSE 重放、重启持久化、任务中断与取消、生成失败保留版本、请求校验、配额、CSP 和流式响应解析。真实模型与界面验收记录见 `VALIDATION.md`。
+自动测试使用内存 SQLite、临时磁盘和本地假模型流，不访问付费模型。覆盖会话隔离、生成幂等、版本恢复分支、SSE 重放、重启持久化、任务中断与取消、生成失败保留版本、请求校验、配额、CSP 和流式响应解析。真实模型与界面验收记录见 [VALIDATION.md](VALIDATION.md)。
 
 启动冒烟检查：`node scripts/smoke.mjs` 会启动独立的内存服务，检查页面、静态资源、健康接口和模板目录；`node scripts/smoke.mjs https://你的域名` 可对已部署服务做相同的只读检查。GitHub Actions 使用 Node 24 自动运行测试和冒烟检查，不需要任何模型密钥。
 
@@ -153,7 +153,7 @@ docker compose up --build -d
 
 连接 GitHub 仓库，使用 Dockerfile 构建，挂载 500MB 持久卷到 `/app/data`。设置 `DATA_DIR=/app/data`、`HOST=0.0.0.0`、`PORT=3210`、`PUBLIC_ORIGIN=https://你的域名`，再在平台中配置服务端模型变量。当前线上使用 `AI_STREAM=false`、单任务并发，已封存模型密钥。
 
-2026-12-02 已验证公网模板创建、数据写入与刷新恢复、重新部署后数据保留、真实模型生成 v2、分享隔离和撤回。10 路由公网冒烟检查通过，详见 `VALIDATION.md`。免费资源有额度和休眠限制，不能视为永久在线保证。
+2026-12-02 已验证公网模板创建、数据写入与刷新恢复、重新部署后数据保留、真实模型生成 v2、分享隔离和撤回。10 路由公网冒烟检查通过，详见 [VALIDATION.md](VALIDATION.md)。免费资源有额度和休眠限制，不能视为永久在线保证。
 
 ### Render
 
@@ -185,6 +185,6 @@ DEPLOYMENT.md        部署操作与提交前检查
 EVALUATION.md        五个评估维度、证据与质量边界
 ```
 
-后续优先级：P0 加入真实浏览器运行验收与自动修复闭环；P1 拆分持久任务队列和模型费用计量；P2 扩展多文件应用沙箱与多人协作。
+后续优先级：P0 加入浏览器业务验收与自动修复，记录成功率、耗时和费用；P1 改善模板局部修改、用量计量与持久任务队列；P2 扩展多文件工程、隔离构建和多人协作。
 
-2026-12-02 根据实际 Atoms 体验调整了工作区，新增生成版本提示并修复预览表单交互，随后补齐首页、模板库和模板定制流程。变更与验收详见 `UI-UPDATE-2026-12-02.md`、`HOME-TEMPLATES.md`。
+2026-12-02 根据实际 Atoms 体验调整了工作区，新增生成版本提示并修复预览表单交互，随后补齐首页、模板库和模板定制流程。变更与验收详见 [UI-UPDATE-2026-12-02.md](UI-UPDATE-2026-12-02.md)、[HOME-TEMPLATES.md](HOME-TEMPLATES.md)。

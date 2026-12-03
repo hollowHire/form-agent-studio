@@ -4,7 +4,7 @@
 
 ## 当前线上实例：Railway
 
-Demo：<https://form-agent-studio-production.up.railway.app/>。2026-12-02 已完成公网冒烟检查、模板交互、真实模型修改、重新部署后数据保留、分享隔离及撤回验收，记录见 `VALIDATION.md`。
+Demo：<https://form-agent-studio-production.up.railway.app/>。2026-12-02 已完成公网冒烟检查、模板交互、真实模型修改、重新部署后数据保留、分享隔离及撤回验收，记录见 [VALIDATION.md](VALIDATION.md)。
 
 从 GitHub 仓库创建服务，使用现有 Dockerfile，挂载 500MB 持久卷至 `/app/data`。平台初次挂载的目录可能归 root 所有；`docker-entrypoint.sh` 仅在初始化目录权限时使用 root，随后通过 `su-exec` 降为 `node` 用户启动应用。
 
@@ -36,7 +36,7 @@ node --test tests/*.test.mjs
 node scripts/smoke.mjs
 ```
 
-GitHub Actions 的 `Checks` 工作流会执行相同检查，不访问付费模型。无需运行 `npm install`；没有第三方运行依赖。
+GitHub Actions 的 `Checks` 工作流会执行相同检查，不访问付费模型。无需运行 `npm install`；应用没有第三方 npm 运行依赖，Docker 启动辅助工具为 `su-exec`。
 
 ## Render
 
